@@ -1,0 +1,20 @@
+# MCP Agent — Dépendances Python
+# Installation : pip install -r requirements.txt
+
+# ── LangChain & LangGraph ──────────────────────────────────
+langchain>=0.3.0             # Framework principal LangChain
+langchain-anthropic>=0.3.0   # Connecteur Claude (Anthropic)
+langchain_openai
+langchain-mcp-adapters>=0.1.0 # Adaptateur MCP pour LangChain
+langgraph>=0.2.0             # Agent ReAct et gestion du state
+
+# ── MCP (Model Context Protocol) ──────────────────────────
+mcp>=1.0.0                   # Librairie MCP officielle (FastMCP inclus)
+
+# ── SDKs des services externes ─────────────────────────────
+PyGithub>=2.1.0              # SDK officiel GitHub
+notion-client>=2.2.0         # SDK officiel Notion
+
+# ── Utilitaires ────────────────────────────────────────────
+python-dotenv>=1.0.0         # Lecture du fichier .env
+

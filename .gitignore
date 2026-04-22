@@ -10,6 +10,7 @@ __pycache__/
 *$py.class
 *.pyc
 venv/
+virtualenv/
 .venv/
 env/
 .env/

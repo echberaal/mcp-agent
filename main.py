@@ -26,57 +26,14 @@ from agent.agent import create_agent
 
 load_dotenv()
 
-
-# ══════════════════════════════════════════════════════════════
-# FONCTION PRINCIPALE
-# ══════════════════════════════════════════════════════════════
-#
-# Pourquoi async ?
-#
-# MultiServerMCPClient gère N sous-processus en parallèle.
-# Chaque appel de tool attend une réponse externe (GitHub API,
-# Notion API, Gmail SMTP). Sans async, ces attentes bloqueraient
-# le thread principal séquentiellement :
-#
-#   Sans async : GitHub(3s) + Notion(2s) + Gmail(1s) = 6s min
-#   Avec async : Les attentes ne bloquent pas, meilleure gestion
-#
-# async/await en Python = même concept qu'en JavaScript.
-# Tu connais déjà, tu l'utilises dans Node.js !
-
 async def main():
-    print("\n" + "═" * 60)
-    print("  🤖 AGENT MCP — GitHub → Notion → Gmail")
-    print("═" * 60)
 
-    # ── Initialisation du LLM ──────────────────────────────────
-    print("\n📡 Initialisation du modèle Claude...")
+    print("\nInitialisation du LLM...") # Initialisation du LLM
     llm = get_llm()
 
-    # ── Récupération de la config des serveurs MCP ─────────────
-    config = get_mcp_client_config()
-    print(f"⚙️  {len(config)} serveurs MCP configurés : {', '.join(config.keys())}")
-
-    # ── Démarrage des serveurs MCP ─────────────────────────────
-    #
-    # "async with" = Context Manager asynchrone
-    #
-    # À l'ENTRÉE du bloc :
-    #   - Lance : python servers/github_server.py (PID 1234)
-    #   - Lance : python servers/notion_server.py (PID 1235)
-    #   - Lance : python servers/gmail_server.py  (PID 1236)
-    #   - Fait le handshake MCP avec chacun
-    #   - Agrège les tools de tous les serveurs
-    #
-    # À la SORTIE du bloc (même en cas d'exception) :
-    #   - Ferme proprement les 3 sous-processus
-    #   - Libère les pipes stdin/stdout
-    #
-    # C'est équivalent à try/finally — garantit le cleanup.
-
-    print("\n🚀 Démarrage des serveurs MCP...")
-
+    config = get_mcp_client_config()     # ── Récupération de la config des serveurs MCP
     mcp_client = MultiServerMCPClient(config)
+    
     try:
         tools = await mcp_client.get_tools()
 

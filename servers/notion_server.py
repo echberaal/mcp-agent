@@ -1,19 +1,3 @@
-# servers/notion_server.py
-#
-# ┌──────────────────────────────────────────────────────────────┐
-# │  MCP SERVER — Notion                                         │
-# │                                                              │
-# │  Crée des pages Notion structurées avec le résumé du commit  │
-# │                                                              │
-# │  Concept clé : Notion représente le contenu en "Blocks"      │
-# │  Chaque élément de la page est un block typé :               │
-# │    heading_2         → Titre de section (##)                 │
-# │    paragraph         → Texte normal                          │
-# │    bulleted_list_item→ Point de liste (•)                    │
-# │    divider           → Ligne de séparation (---)             │
-# │    code              → Bloc de code                          │
-# └──────────────────────────────────────────────────────────────┘
-
 import os
 from datetime import datetime
 from dotenv import load_dotenv
@@ -24,15 +8,6 @@ load_dotenv()
 
 mcp = FastMCP("notion-server")
 notion = NotionClient(auth=os.getenv("NOTION_API_KEY"))
-
-
-# ══════════════════════════════════════════════════════════════
-# HELPER — Construction des blocks Notion
-# ══════════════════════════════════════════════════════════════
-#
-# Ces fonctions créent des objets Python qui correspondent au
-# format JSON attendu par l'API Notion.
-# On les extrait en helpers pour éviter la répétition.
 
 def make_heading(text: str, level: int = 2) -> dict:
     """Crée un block titre (heading_1, heading_2, heading_3)"""
@@ -96,20 +71,6 @@ def make_callout(text: str, emoji: str = "💡") -> dict:
         }
     }
 
-
-# ══════════════════════════════════════════════════════════════
-# TOOL — create_commit_summary_page
-# ══════════════════════════════════════════════════════════════
-#
-# POINT CLÉ : Le paramètre 'summary' est RÉDIGÉ PAR LE LLM
-# avant d'appeler ce tool. C'est le pattern ReAct en action :
-#
-#   REASON → "J'ai les données du commit. Je génère le résumé."
-#   (Le LLM rédige mentalement le résumé dans sa réponse)
-#   ACT    → Appelle create_commit_summary_page(summary="...")
-#
-# Le LLM est donc à la fois le RÉDACTEUR et l'ORCHESTRATEUR.
-
 @mcp.tool()
 def create_commit_summary_page(
     repo_name: str,
@@ -145,7 +106,7 @@ def create_commit_summary_page(
         dict avec : success, page_id, page_url, page_title
     """
 
-    today = datetime.now().strftime("%d %b %Y")
+    today = datetime.now().strftime("%d/%m/%Y, %H:%M:%S")
     page_title = f"📦 Commit — {repo_name} — {today}"
 
     # ── Construction de tous les blocks de la page ──────────────

@@ -8,7 +8,7 @@
 # │                                                              │
 # │  Ce qu'il fait en coulisses :                                │
 # │    1. Lance chaque serveur comme sous-processus Python       │
-# │    2. Ouvre les pipes stdin/stdout (transport stdio)          │
+# │    2. Ouvre les pipes stdin/stdout (transport stdio)         │
 # │    3. Fait le handshake MCP avec chaque serveur              │
 # │    4. Récupère la liste des tools de chaque serveur          │
 # │    5. Agrège TOUS les tools en une seule liste               │

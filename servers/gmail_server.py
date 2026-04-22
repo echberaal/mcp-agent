@@ -1,25 +1,3 @@
-# servers/gmail_server.py
-#
-# ┌──────────────────────────────────────────────────────────────┐
-# │  MCP SERVER — Gmail (SMTP)                                   │
-# │                                                              │
-# │  Envoie des emails HTML via SMTP avec un App Password Gmail  │
-# │                                                              │
-# │  Pourquoi SMTP et pas l'API Gmail officielle ?               │
-# │                                                              │
-# │  API Gmail officielle :                                      │
-# │    → OAuth2, credentials.json, refresh tokens               │
-# │    → Scopes à configurer, consentement utilisateur           │
-# │    → Parfait pour de la PRODUCTION multi-utilisateurs        │
-# │                                                              │
-# │  SMTP + App Password (ce qu'on utilise) :                    │
-# │    → 15 lignes de code, configuration en 2 minutes          │
-# │    → Parfait pour un projet perso / outil interne           │
-# │    → smtplib est dans la stdlib Python (pas de pip install)  │
-# │                                                              │
-# │  Pour de la production → SendGrid / Resend / Mailgun         │
-# └──────────────────────────────────────────────────────────────┘
-
 import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
@@ -31,10 +9,6 @@ load_dotenv()
 
 mcp = FastMCP("gmail-server")
 
-
-# ══════════════════════════════════════════════════════════════
-# TOOL — send_notion_link_email
-# ══════════════════════════════════════════════════════════════
 
 @mcp.tool()
 def send_notion_link_email(
@@ -69,13 +43,6 @@ def send_notion_link_email(
 
     # ── Sujet de l'email ─────────────────────────────────────
     subject = f"✅ Résumé commit — {repo_name} ({commit_sha})"
-
-    # ── Corps HTML (version riche, affichée par Gmail/Outlook) ──
-    #
-    # MIMEMultipart("alternative") = email avec 2 versions :
-    #   1. text/plain  → Pour les clients mail sans HTML (rare)
-    #   2. text/html   → Pour Gmail, Outlook, Apple Mail (prioritaire)
-    # Le client mail choisit la meilleure version qu'il supporte.
 
     html_body = f"""
 <!DOCTYPE html>
@@ -187,7 +154,7 @@ def send_notion_link_email(
 </html>
     """
 
-    # Version texte plain (fallback pour clients sans HTML)
+   
     text_body = f"""
 Nouveau commit analysé — {repo_name}
 
@@ -212,9 +179,6 @@ Généré par ton agent MCP (LangChain + Claude)
     msg["From"] = f"Agent MCP <{sender}>"
     msg["To"] = recipient
 
-    # IMPORTANT : Attacher le HTML EN DERNIER
-    # MIMEMultipart("alternative") → le client mail prend la DERNIÈRE
-    # version qu'il peut afficher. HTML = prioritaire sur plain text.
     msg.attach(MIMEText(text_body, "plain", "utf-8"))
     msg.attach(MIMEText(html_body, "html", "utf-8"))
 

@@ -23,8 +23,6 @@ from mcp.server.fastmcp import FastMCP
 load_dotenv()
 
 mcp = FastMCP("notion-server")
-
-# Client Notion — s'authentifie avec la clé d'intégration
 notion = NotionClient(auth=os.getenv("NOTION_API_KEY"))
 
 
